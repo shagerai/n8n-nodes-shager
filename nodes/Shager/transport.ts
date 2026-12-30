@@ -89,7 +89,10 @@ export async function shagerRequest(
 		return (response as { data: IDataObject }).data;
 	} catch (error) {
 		const known = shagerError(error);
-		throw new NodeApiError(this.getNode(), error as JsonObject, {
+		// NodeApiError hands back an error that n8n already wrapped, with n8n's general text. Shager's own words need a new one.
+		const httpCode = (error as { httpCode?: string | null }).httpCode;
+		const source = known ? { message: known.message } : error;
+		throw new NodeApiError(this.getNode(), source as JsonObject, {
 			...(known
 				? {
 						message:
@@ -97,6 +100,7 @@ export async function shagerRequest(
 								? 'Nothing was sent: this post needs your approval in Shager'
 								: known.message,
 						description: explain(known) ?? `Shager error: ${known.code}`,
+						...(httpCode ? { httpCode } : {}),
 					}
 				: {}),
 			itemIndex: options.itemIndex,

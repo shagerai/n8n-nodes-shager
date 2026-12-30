@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 const require = createRequire(import.meta.url);
 const { idList, filled, simplifyPost, stableUuid } = require('../dist/nodes/Shager/values.js');
-const { shagerError, explain } = require('../dist/nodes/Shager/transport.js');
+const { shagerError, explain, shagerRequest } = require('../dist/nodes/Shager/transport.js');
 const { isFromShager } = require('../dist/nodes/ShagerTrigger/signature.js');
 
 test('IDs come from a list or from text', () => {
@@ -51,4 +51,33 @@ test('the same post always gets the same valid UUID', () => {
 	for (const seed of ['a', 'b', 'c', 'd']) {
 		assert.match(stableUuid(seed), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
 	}
+});
+
+test('an error that n8n already wrapped still shows what Shager said', async () => {
+	const { NodeApiError } = require('n8n-workflow');
+	const node = { id: '1', name: 'Shager', type: 'shager', typeVersion: 1, position: [0, 0], parameters: {} };
+	const body = {
+		error: {
+			code: 'needs_confirmation',
+			message: 'Needs a person',
+			details: { confirm_url: 'https://app.shager.ai/confirm/x' },
+		},
+	};
+	const wrapped = new NodeApiError(node, { message: '409', response: { status: 409, data: body } });
+	wrapped.context.data = body;
+	const context = {
+		getNode: () => node,
+		getNodeParameter: () => 'apiKey',
+		helpers: {
+			httpRequestWithAuthentication: async () => {
+				throw wrapped;
+			},
+		},
+	};
+	await assert.rejects(shagerRequest.call(context, 'POST', '/x'), (error) => {
+		assert.notEqual(error, wrapped);
+		assert.match(error.message, /needs your approval in Shager/);
+		assert.match(error.description, /https:\/\/app\.shager\.ai\/confirm\/x/);
+		return true;
+	});
 });
