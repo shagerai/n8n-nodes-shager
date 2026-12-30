@@ -16,10 +16,10 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 
 | Resource | Operations |
 | --- | --- |
-| Post | Create (draft or scheduled), Schedule, Validate, Get, Get Many, Cancel, Delete |
+| Post | Create (draft or scheduled), Schedule, Send for Approval, Validate, Get, Get Many, Cancel, Delete |
 | Media | Upload From URL |
 | Account | Get Many |
-| Workspace | Get Many |
+| Workspace | Get Many, Get Results |
 
 ### Shager Trigger
 

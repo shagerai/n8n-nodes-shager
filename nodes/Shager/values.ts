@@ -20,6 +20,12 @@ export function filled(values: IDataObject): IDataObject {
 	);
 }
 
+const NUMBERS = ['views', 'likes', 'comments', 'shares', 'saves', 'clicks'];
+
+/** What a network does not count stays null. */
+const numbersOf = (source: IDataObject | null | undefined): IDataObject =>
+	Object.fromEntries(NUMBERS.map((name) => [name, source?.[name] ?? null]));
+
 /** Get Many and Get return more than ten fields per post; these are the ones a workflow usually needs. */
 export function simplifyPost(post: IDataObject): IDataObject {
 	const destinations = (post.destinations as IDataObject[] | undefined) ?? [];
@@ -37,6 +43,30 @@ export function simplifyPost(post: IDataObject): IDataObject {
 			state: d.state,
 			url: d.url,
 			error: d.error,
+			...(d.results ? numbersOf(d.results as IDataObject) : {}),
+		})),
+	};
+}
+
+/** The totals of a period next to the period before it, and the same numbers per account. */
+export function simplifyResults(found: IDataObject): IDataObject {
+	const totals = found.totals as IDataObject;
+	const followers = found.followers as IDataObject;
+	return {
+		from: found.from,
+		to: found.to,
+		posts: totals.posts,
+		...numbersOf(totals),
+		previous_period: numbersOf(found.previous_period as IDataObject),
+		followers: followers.total,
+		followers_change: followers.change,
+		accounts: (found.by_account as IDataObject[]).map((a) => ({
+			channel_id: a.channel_id,
+			account: a.account,
+			network: a.network,
+			times_published: a.publications,
+			...numbersOf(a),
+			followers: a.followers,
 		})),
 	};
 }

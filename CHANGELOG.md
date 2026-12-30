@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Post: Send for Approval. Creates a link where a client approves a post or asks for changes.
+- Workspace: Get Results. How the posts did in recent days, in total and for each account.
+- Get Post also returns views, likes, comments, shares, saves and clicks on each account.
+- Two uploads at the same moment no longer fail: the second one waits.
+
 ## 0.1.3
 
 - Errors show what Shager answered, including the link to approve a post. Before, n8n showed only its general text.

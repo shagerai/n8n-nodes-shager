@@ -3,6 +3,7 @@ import {
 	NodeApiError,
 	NodeConnectionTypes,
 	NodeOperationError,
+	sleep,
 	tryToParseDateTime,
 } from 'n8n-workflow';
 import type {
@@ -13,7 +14,7 @@ import type {
 	INodeTypeDescription,
 	JsonObject,
 } from 'n8n-workflow';
-import { mediaFields, otherProperties } from './descriptions/other';
+import { mediaFields, otherProperties, resultsFields } from './descriptions/other';
 import { postFields, postOperations } from './descriptions/post';
 import {
 	authenticationProperty,
@@ -23,7 +24,7 @@ import {
 	workspaceProperty,
 } from './shared';
 import { shagerRequest } from './transport';
-import { filled, idList, simplifyPost, stableUuid } from './values';
+import { filled, idList, simplifyPost, simplifyResults, stableUuid } from './values';
 
 const PAGE_SIZE = 100;
 
@@ -157,24 +158,77 @@ async function getPosts(
 	return posts;
 }
 
+/** Shager takes in one file per organization at a time, so a second workflow waits for its turn. */
+async function uploadMedia(
+	this: IExecuteFunctions,
+	workspace: string,
+	i: number,
+): Promise<IDataObject> {
+	const body = { url: this.getNodeParameter('url', i) as string };
+	for (let attempt = 1; ; attempt++) {
+		try {
+			return await shagerRequest.call(this, 'POST', `${workspace}/media`, {
+				body,
+				itemIndex: i,
+				idempotencyKey: idempotencyKey.call(this, i, body),
+			});
+		} catch (error) {
+			if (attempt === 4 || !(error as Error).message.includes('Another media import is running'))
+				throw new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i });
+			await sleep(15_000);
+		}
+	}
+}
+
+async function requestApproval(
+	this: IExecuteFunctions,
+	path: string,
+	i: number,
+): Promise<IDataObject> {
+	const sendEmail = this.getNodeParameter('sendEmail', i) as boolean;
+	const email = this.getNodeParameter('reviewerEmail', i) as string;
+	if (sendEmail && !email) {
+		throw new NodeOperationError(this.getNode(), 'Add the email of the reviewer', {
+			itemIndex: i,
+			description: 'Or turn off "Email the Link" and send the returned link yourself.',
+		});
+	}
+	const { approval_url, whatsapp_url, emailed } = await shagerRequest.call(
+		this,
+		'POST',
+		`${path}/approval`,
+		{
+			body: filled({
+				reviewer_name: this.getNodeParameter('reviewerName', i),
+				reviewer_email: email,
+				send_email: sendEmail,
+			}),
+			itemIndex: i,
+		},
+	);
+	return { approval_url, whatsapp_url, emailed };
+}
+
 async function runItem(this: IExecuteFunctions, i: number): Promise<IDataObject | IDataObject[]> {
 	const resource = this.getNodeParameter('resource', i) as string;
 	const operation = this.getNodeParameter('operation', i) as string;
-	if (resource === 'workspace')
+	if (resource === 'workspace' && operation === 'getAll')
 		return await shagerRequest.call(this, 'GET', '/workspaces', { itemIndex: i });
 
 	const workspaceId = this.getNodeParameter('workspaceId', i, '', { extractValue: true }) as string;
 	const workspace = `/workspaces/${encodeURIComponent(workspaceId)}`;
 	if (resource === 'account')
 		return await shagerRequest.call(this, 'GET', `${workspace}/channels`, { itemIndex: i });
-	if (resource === 'media') {
-		const body = { url: this.getNodeParameter('url', i) as string };
-		return await shagerRequest.call(this, 'POST', `${workspace}/media`, {
-			body,
+	if (resource === 'workspace') {
+		const to = new Date();
+		const from = new Date(to.getTime() - (this.getNodeParameter('days', i) as number) * 86_400_000);
+		const found = await shagerRequest.call(this, 'GET', `${workspace}/analytics`, {
+			qs: { from: from.toISOString(), to: to.toISOString(), top: 0 },
 			itemIndex: i,
-			idempotencyKey: idempotencyKey.call(this, i, body),
 		});
+		return simplifyResults(found);
 	}
+	if (resource === 'media') return await uploadMedia.call(this, workspace, i);
 
 	if (operation === 'getAll') return await getPosts.call(this, workspace, i);
 	if (operation === 'validate') {
@@ -193,6 +247,7 @@ async function runItem(this: IExecuteFunctions, i: number): Promise<IDataObject 
 			await shagerRequest.call(this, 'DELETE', path, { itemIndex: i });
 			return { deleted: true };
 		}
+		if (operation === 'requestApproval') return await requestApproval.call(this, path, i);
 		if (operation === 'schedule') {
 			const body = { schedule_at: scheduleAt.call(this, 'scheduleWhen', 'scheduleTime', i) };
 			post = await shagerRequest.call(this, 'POST', `${path}/schedule`, {
@@ -244,6 +299,11 @@ export class Shager implements INodeType {
 				...workspaceProperty,
 				displayOptions: { show: { resource: ['account', 'media', 'post'] } },
 			},
+			{
+				...workspaceProperty,
+				displayOptions: { show: { resource: ['workspace'], operation: ['getResults'] } },
+			},
+			...resultsFields,
 			...mediaFields,
 			...postFields,
 		],

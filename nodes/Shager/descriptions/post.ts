@@ -46,6 +46,12 @@ export const postOperations: INodeProperties = {
 			description: 'Give an existing draft or approved post a time',
 		},
 		{
+			name: 'Send for Approval',
+			value: 'requestApproval',
+			action: 'Send post for approval',
+			description: 'Create a link where a client approves a post or asks for changes',
+		},
+		{
 			name: 'Validate',
 			value: 'validate',
 			action: 'Validate post',
@@ -135,7 +141,7 @@ export const postFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		displayOptions: show(['cancel', 'delete', 'get', 'schedule']),
+		displayOptions: show(['cancel', 'delete', 'get', 'requestApproval', 'schedule']),
 	},
 	...scheduleTiming,
 	{
@@ -331,6 +337,32 @@ export const postFields: INodeProperties[] = [
 				],
 			},
 		],
+	},
+	{
+		displayName: 'Reviewer Name',
+		name: 'reviewerName',
+		type: 'string',
+		required: true,
+		default: '',
+		displayOptions: show(['requestApproval']),
+		description: 'The person who approves the post. They need no Shager account.',
+	},
+	{
+		displayName: 'Reviewer Email',
+		name: 'reviewerEmail',
+		type: 'string',
+		placeholder: 'e.g. name@example.com',
+		default: '',
+		displayOptions: show(['requestApproval']),
+	},
+	{
+		displayName: 'Email the Link',
+		name: 'sendEmail',
+		type: 'boolean',
+		default: false,
+		displayOptions: show(['requestApproval']),
+		description:
+			'Whether Shager emails the link to the reviewer. If off, the link is only returned, to send in a later step.',
 	},
 	{
 		displayName: 'Return All',

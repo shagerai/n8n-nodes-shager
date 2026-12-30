@@ -46,6 +46,12 @@ export const otherProperties: INodeProperties[] = [
 				action: 'Get many workspaces',
 				description: 'Get the clients or brands in your Shager organization',
 			},
+			{
+				name: 'Get Results',
+				value: 'getResults',
+				action: 'Get workspace results',
+				description: 'Get how the posts of a workspace did in recent days, in total and per account',
+			},
 		],
 		default: 'getAll',
 	},
@@ -62,5 +68,17 @@ export const mediaFields: INodeProperties[] = [
 		displayOptions: { show: { resource: ['media'], operation: ['upload'] } },
 		description:
 			'A public link to a JPEG, PNG, WebP, GIF, MP4, MOV, WebM or PDF file. Use the returned ID in a post.',
+	},
+];
+
+export const resultsFields: INodeProperties[] = [
+	{
+		displayName: 'Days Back',
+		name: 'days',
+		type: 'number',
+		typeOptions: { minValue: 1, maxValue: 400 },
+		default: 7,
+		displayOptions: { show: { resource: ['workspace'], operation: ['getResults'] } },
+		description: 'Counts posts published in these days, with their latest numbers',
 	},
 ];

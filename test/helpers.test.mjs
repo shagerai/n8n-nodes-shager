@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
 const require = createRequire(import.meta.url);
-const { idList, filled, simplifyPost, stableUuid } = require('../dist/nodes/Shager/values.js');
+const { idList, filled, simplifyPost, simplifyResults, stableUuid } = require('../dist/nodes/Shager/values.js');
 const { shagerError, explain, shagerRequest } = require('../dist/nodes/Shager/transport.js');
 const { isFromShager } = require('../dist/nodes/ShagerTrigger/signature.js');
 
@@ -24,6 +24,24 @@ test('a simplified post keeps the link and error of every account', () => {
 	assert.equal(post.accounts[0].error, 'why');
 	assert.equal('results' in post.accounts[0], false);
 	assert.ok(Object.keys(post).length <= 10);
+});
+
+test('a published post carries its numbers; what a network does not count stays null', () => {
+	const post = simplifyPost({ id: 'p', destinations: [{ channel_id: 'c', results: { views: 10, clicks: 0 } }] });
+	assert.equal(post.accounts[0].views, 10);
+	assert.equal(post.accounts[0].clicks, 0);
+	assert.equal(post.accounts[0].saves, null);
+});
+
+test('results keep totals, the period before and every account', () => {
+	const found = {
+		from: 'a', to: 'b', totals: { posts: 2, views: 5 }, previous_period: { views: 3 }, followers: { total: 9, change: 1 },
+		by_account: [{ channel_id: 'c', account: 'A', network: 'X', publications: 2, views: 5, followers: 9 }],
+	};
+	const results = simplifyResults(found);
+	assert.equal(results.posts, 2);
+	assert.equal(results.previous_period.views, 3);
+	assert.equal(results.accounts[0].times_published, 2);
 });
 
 test('errors: the approval link and the list of issues reach the person', () => {
