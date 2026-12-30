@@ -1,0 +1,168 @@
+{
+  "name": "Schedule posts from Google Sheets",
+  "nodes": [
+    {
+      "id": "node-1",
+      "position": [
+        0,
+        0
+      ],
+      "name": "Every hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "node-2",
+      "position": [
+        220,
+        0
+      ],
+      "name": "Rows to post",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "status",
+              "lookupValue": "ready"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "node-3",
+      "position": [
+        440,
+        0
+      ],
+      "name": "Schedule post",
+      "type": "@shagerai/n8n-nodes-shager.shager",
+      "typeVersion": 1,
+      "parameters": {
+        "resource": "post",
+        "operation": "create",
+        "workspaceId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "caption": "={{ $json.text }}",
+        "channelIds": [],
+        "when": "time",
+        "time": "={{ $json.time }}"
+      }
+    },
+    {
+      "id": "node-4",
+      "position": [
+        660,
+        0
+      ],
+      "name": "Mark as scheduled",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "row_number"
+          ],
+          "value": {
+            "row_number": "={{ $('Rows to post').item.json.row_number }}",
+            "status": "scheduled"
+          },
+          "schema": []
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "node-5",
+      "position": [
+        -20,
+        -240
+      ],
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Schedule posts from Google Sheets\nMake a sheet with the columns **text**, **time** and **status**. Write `ready` in status for each post to send. Times should be more than an hour ahead, or Shager asks for your approval first.",
+        "width": 520,
+        "height": 200
+      }
+    }
+  ],
+  "connections": {
+    "Every hour": {
+      "main": [
+        [
+          {
+            "node": "Rows to post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rows to post": {
+      "main": [
+        [
+          {
+            "node": "Schedule post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule post": {
+      "main": [
+        [
+          {
+            "node": "Mark as scheduled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

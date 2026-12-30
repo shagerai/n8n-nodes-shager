@@ -1,0 +1,75 @@
+{
+  "name": "Get an email when a post fails",
+  "nodes": [
+    {
+      "id": "node-1",
+      "position": [
+        0,
+        0
+      ],
+      "name": "Post failed",
+      "type": "@shagerai/n8n-nodes-shager.shagerTrigger",
+      "typeVersion": 1,
+      "parameters": {
+        "workspaceId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "events": [
+          "post.destination.failed"
+        ]
+      }
+    },
+    {
+      "id": "node-2",
+      "position": [
+        220,
+        0
+      ],
+      "name": "Send email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "parameters": {
+        "fromEmail": "",
+        "toEmail": "",
+        "subject": "=A post did not go out on {{ $json.data.account }}",
+        "emailFormat": "text",
+        "text": "=Account: {{ $json.data.account }} ({{ $json.data.network }})\nReason: {{ $json.data.error }}\nPost ID: {{ $json.data.post_id }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "node-3",
+      "position": [
+        -20,
+        -240
+      ],
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Get an email when a post fails\nChoose your workspace, fill in the email addresses, and turn the workflow on. The Shager connection needs permission to publish.",
+        "width": 520,
+        "height": 200
+      }
+    }
+  ],
+  "connections": {
+    "Post failed": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

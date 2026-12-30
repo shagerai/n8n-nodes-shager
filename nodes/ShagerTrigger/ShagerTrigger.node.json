@@ -1,0 +1,11 @@
+{
+	"node": "@shagerai/n8n-nodes-shager.shagerTrigger",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Marketing & Content"],
+	"alias": ["social media", "schedule", "scheduler", "post", "publish", "youtube", "tiktok", "linkedin", "twitter", "x", "bluesky", "pinterest", "mastodon", "telegram"],
+	"resources": {
+		"credentialDocumentation": [{ "url": "https://github.com/shagerai/n8n-nodes-shager#credentials" }],
+		"primaryDocumentation": [{ "url": "https://github.com/shagerai/n8n-nodes-shager#readme" }]
+	}
+}

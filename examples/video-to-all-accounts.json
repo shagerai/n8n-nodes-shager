@@ -1,0 +1,121 @@
+{
+  "name": "Send a video link to all your accounts",
+  "nodes": [
+    {
+      "id": "node-1",
+      "position": [
+        0,
+        0
+      ],
+      "name": "Video form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "parameters": {
+        "formTitle": "New video",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Video link",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Text",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "node-2",
+      "position": [
+        220,
+        0
+      ],
+      "name": "Upload video",
+      "type": "@shagerai/n8n-nodes-shager.shager",
+      "typeVersion": 1,
+      "parameters": {
+        "resource": "media",
+        "operation": "upload",
+        "workspaceId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "url": "={{ $json['Video link'] }}"
+      }
+    },
+    {
+      "id": "node-3",
+      "position": [
+        440,
+        0
+      ],
+      "name": "Create post",
+      "type": "@shagerai/n8n-nodes-shager.shager",
+      "typeVersion": 1,
+      "parameters": {
+        "resource": "post",
+        "operation": "create",
+        "workspaceId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "caption": "={{ $('Video form').item.json.Text }}",
+        "channelIds": [],
+        "mediaIds": "={{ $json.id }}",
+        "when": "draft",
+        "additionalFields": {
+          "fit_shape": "pad"
+        }
+      }
+    },
+    {
+      "id": "node-4",
+      "position": [
+        -20,
+        -240
+      ],
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Send a video link to all your accounts\nThe post is saved as a draft so you can look at it first. To send it without looking, change **When** to Best Time. YouTube also needs the field **YouTube: Made for Kids**, and TikTok needs a visibility under **Settings per Account**.",
+        "width": 520,
+        "height": 200
+      }
+    }
+  ],
+  "connections": {
+    "Video form": {
+      "main": [
+        [
+          {
+            "node": "Upload video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload video": {
+      "main": [
+        [
+          {
+            "node": "Create post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
