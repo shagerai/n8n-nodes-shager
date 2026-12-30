@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+Clearer description of Shager. No change to the nodes.
+
 ## 0.1.1
 
 Same nodes, published from GitHub with a provenance statement.

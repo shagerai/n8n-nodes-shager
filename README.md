@@ -1,6 +1,6 @@
 # n8n-nodes-shager
 
-n8n nodes for [Shager](https://shager.ai), a social media scheduler for people and businesses who post to many accounts. Write one post in your workflow, send it to all your accounts, and start other workflows when it goes live or fails.
+n8n nodes for [Shager](https://shager.ai), a social media manager for people and businesses with many accounts. Schedule posts from your workflow: write one post in your workflow, send it to all your accounts, and start other workflows when it goes live or fails.
 
 [n8n](https://n8n.io/) is a workflow automation platform.
 
