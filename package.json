@@ -1,6 +1,6 @@
 {
 	"name": "@shagerai/n8n-nodes-shager",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "n8n nodes for Shager: schedule social media posts to many accounts and start workflows when they are published",
 	"license": "MIT",
 	"homepage": "https://github.com/shagerai/n8n-nodes-shager#readme",
