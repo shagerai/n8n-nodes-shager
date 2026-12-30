@@ -1,0 +1,122 @@
+{
+  "name": "Schedule a post after a client approves it",
+  "nodes": [
+    {
+      "id": "node-1",
+      "position": [
+        0,
+        0
+      ],
+      "name": "When a client answers",
+      "type": "@shagerai/n8n-nodes-shager.shagerTrigger",
+      "typeVersion": 1,
+      "parameters": {
+        "workspaceId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "events": [
+          "approval.decided"
+        ]
+      }
+    },
+    {
+      "id": "node-2",
+      "position": [
+        220,
+        0
+      ],
+      "name": "Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "approved",
+              "leftValue": "={{ $json.data.decision }}",
+              "rightValue": "APPROVED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "node-3",
+      "position": [
+        440,
+        0
+      ],
+      "name": "Schedule post",
+      "type": "@shagerai/n8n-nodes-shager.shager",
+      "typeVersion": 1,
+      "parameters": {
+        "resource": "post",
+        "operation": "schedule",
+        "workspaceId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "postId": "={{ $json.data.post_id }}",
+        "scheduleWhen": "next_slot"
+      }
+    },
+    {
+      "id": "node-4",
+      "position": [
+        -20,
+        -240
+      ],
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Schedule a post after a client approves it\nSend a draft to a client with **Post: Send for Approval**, or from Shager. When they approve it, this workflow gives it the next free slot.",
+        "width": 520,
+        "height": 200
+      }
+    }
+  ],
+  "connections": {
+    "When a client answers": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Schedule post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -56,6 +56,8 @@ Import these from the [examples](https://github.com/shagerai/n8n-nodes-shager/tr
 
 - [Schedule posts from Google Sheets](https://github.com/shagerai/n8n-nodes-shager/blob/main/examples/google-sheets-to-posts.json)
 - [Send a video link to all your accounts](https://github.com/shagerai/n8n-nodes-shager/blob/main/examples/video-to-all-accounts.json)
+- [Weekly social media results in Google Sheets](https://github.com/shagerai/n8n-nodes-shager/blob/main/examples/weekly-results-to-google-sheets.json)
+- [Schedule a post after a client approves it](https://github.com/shagerai/n8n-nodes-shager/blob/main/examples/client-approval.json)
 - [Get an email when a post fails](https://github.com/shagerai/n8n-nodes-shager/blob/main/examples/email-when-a-post-fails.json)
 
 ## Good to know

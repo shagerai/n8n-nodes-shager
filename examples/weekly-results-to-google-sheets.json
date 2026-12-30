@@ -1,0 +1,159 @@
+{
+  "name": "Weekly social media results in Google Sheets",
+  "nodes": [
+    {
+      "id": "node-1",
+      "position": [
+        0,
+        0
+      ],
+      "name": "Every Monday",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "node-2",
+      "position": [
+        220,
+        0
+      ],
+      "name": "Last week's results",
+      "type": "@shagerai/n8n-nodes-shager.shager",
+      "typeVersion": 1,
+      "parameters": {
+        "resource": "workspace",
+        "operation": "getResults",
+        "workspaceId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "days": 7
+      }
+    },
+    {
+      "id": "node-3",
+      "position": [
+        440,
+        0
+      ],
+      "name": "One row per account",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "parameters": {
+        "fieldToSplitOut": "accounts",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "to",
+        "options": {}
+      }
+    },
+    {
+      "id": "node-4",
+      "position": [
+        660,
+        0
+      ],
+      "name": "Add to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "value": {
+            "date": "={{ $json.to }}",
+            "account": "={{ $json.accounts.account }}",
+            "network": "={{ $json.accounts.network }}",
+            "times_published": "={{ $json.accounts.times_published }}",
+            "views": "={{ $json.accounts.views }}",
+            "likes": "={{ $json.accounts.likes }}",
+            "comments": "={{ $json.accounts.comments }}",
+            "shares": "={{ $json.accounts.shares }}",
+            "clicks": "={{ $json.accounts.clicks }}",
+            "followers": "={{ $json.accounts.followers }}"
+          },
+          "schema": []
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "node-5",
+      "position": [
+        -20,
+        -240
+      ],
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Weekly social media results in Google Sheets\nMake a sheet with the columns **date**, **account**, **network**, **times_published**, **views**, **likes**, **comments**, **shares**, **clicks** and **followers**. An empty cell means that the network does not share that number.",
+        "width": 520,
+        "height": 200
+      }
+    }
+  ],
+  "connections": {
+    "Every Monday": {
+      "main": [
+        [
+          {
+            "node": "Last week's results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Last week's results": {
+      "main": [
+        [
+          {
+            "node": "One row per account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One row per account": {
+      "main": [
+        [
+          {
+            "node": "Add to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
