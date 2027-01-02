@@ -65,7 +65,7 @@ Import these from the [examples](https://github.com/shagerai/n8n-nodes-shager/tr
 - **Approval in Shager:** a post that goes out within the hour, to more than 10 accounts, or to Pinterest waits for a person. The node stops with a link. Approve it there and run the node again with the same values. If your workflow has its own approval step, turn on "No second approval within the hour" for your API key in Shager. The other two cases still need approval.
 - **Retries are safe:** when n8n retries a failed node, Shager does not create the post twice.
 - **The trigger needs a public https address.** If you host n8n yourself, set `WEBHOOK_URL`. Shager signs every event, and the trigger ignores events that are not signed correctly.
-- **Networks:** YouTube, TikTok, X, LinkedIn profiles, Pinterest, Bluesky, Mastodon, Telegram and Tumblr are open to everyone. Facebook, Instagram, Threads, LinkedIn company pages and Google Business Profile open as each network finishes its review of Shager.
+- **Networks:** YouTube, TikTok, X, LinkedIn profiles, Pinterest, Bluesky, Mastodon, Telegram and Tumblr are open to everyone. Facebook, Instagram and Threads are open in early access, by invitation. Google Business Profile isn't open for connecting yet. On LinkedIn, Shager works with personal profiles, not company Pages.
 
 ## Resources
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+Clearer text about which networks are open. No change to the nodes.
+
 ## 0.2.0
 
 - Post: Send for Approval. Creates a link where a client approves a post or asks for changes.
